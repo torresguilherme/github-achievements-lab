@@ -1,0 +1,242 @@
+{
+  "login": "torresguilherme",
+  "at": "2026-12-21T21:10:53.421988+00:00",
+  "metrics": {
+    "open_prs": 1,
+    "merged_prs": 20,
+    "accepted_answers": 0,
+    "repository_stars": 0
+  },
+  "badges": {
+    "yolo": {
+      "name": "YOLO",
+      "level": "Inicial"
+    },
+    "quickdraw": {
+      "name": "Quickdraw",
+      "level": "Inicial"
+    },
+    "pair-extraordinaire": {
+      "name": "Pair Extraordinaire",
+      "level": "Inicial"
+    },
+    "pull-shark": {
+      "name": "Pull Shark",
+      "level": "Bronze"
+    }
+  },
+  "progress": {
+    "pull-shark": {
+      "name": "Pull Shark",
+      "confirmed_visible": "Bronze",
+      "estimated": "Bronze",
+      "observed_count": 20,
+      "next_level": {
+        "level": "Prata",
+        "threshold": 128,
+        "missing_estimate": 108
+      },
+      "levels": [
+        {
+          "level": "Inicial",
+          "threshold": 2,
+          "missing_estimate": 0
+        },
+        {
+          "level": "Bronze",
+          "threshold": 16,
+          "missing_estimate": 0
+        },
+        {
+          "level": "Prata",
+          "threshold": 128,
+          "missing_estimate": 108
+        },
+        {
+          "level": "Ouro",
+          "threshold": 1024,
+          "missing_estimate": 1004
+        }
+      ]
+    },
+    "pair-extraordinaire": {
+      "name": "Pair Extraordinaire",
+      "confirmed_visible": "Inicial",
+      "estimated": "Bronze",
+      "observed_count": 13,
+      "next_level": {
+        "level": "Bronze",
+        "threshold": 10,
+        "missing_estimate": 0
+      },
+      "levels": [
+        {
+          "level": "Inicial",
+          "threshold": 1,
+          "missing_estimate": 0
+        },
+        {
+          "level": "Bronze",
+          "threshold": 10,
+          "missing_estimate": 0
+        },
+        {
+          "level": "Prata",
+          "threshold": 24,
+          "missing_estimate": 11
+        },
+        {
+          "level": "Ouro",
+          "threshold": 48,
+          "missing_estimate": 35
+        }
+      ]
+    },
+    "galaxy-brain": {
+      "name": "Galaxy Brain",
+      "confirmed_visible": null,
+      "estimated": null,
+      "observed_count": 0,
+      "next_level": {
+        "level": "Inicial",
+        "threshold": 2,
+        "missing_estimate": 2
+      },
+      "levels": [
+        {
+          "level": "Inicial",
+          "threshold": 2,
+          "missing_estimate": 2
+        },
+        {
+          "level": "Bronze",
+          "threshold": 8,
+          "missing_estimate": 8
+        },
+        {
+          "level": "Prata",
+          "threshold": 16,
+          "missing_estimate": 16
+        },
+        {
+          "level": "Ouro",
+          "threshold": 32,
+          "missing_estimate": 32
+        }
+      ]
+    },
+    "starstruck": {
+      "name": "Starstruck",
+      "confirmed_visible": null,
+      "estimated": null,
+      "observed_count": 0,
+      "next_level": {
+        "level": "Inicial",
+        "threshold": 16,
+        "missing_estimate": 16
+      },
+      "levels": [
+        {
+          "level": "Inicial",
+          "threshold": 16,
+          "missing_estimate": 16
+        },
+        {
+          "level": "Bronze",
+          "threshold": 128,
+          "missing_estimate": 128
+        },
+        {
+          "level": "Prata",
+          "threshold": 512,
+          "missing_estimate": 512
+        },
+        {
+          "level": "Ouro",
+          "threshold": 4096,
+          "missing_estimate": 4096
+        }
+      ]
+    },
+    "finishing-touch": {
+      "name": "Finishing Touch",
+      "confirmed_visible": null,
+      "estimated": null,
+      "observed_count": null,
+      "next_level": {
+        "level": "Inicial",
+        "threshold": 1,
+        "missing_estimate": null
+      },
+      "levels": [
+        {
+          "level": "Inicial",
+          "threshold": 1,
+          "missing_estimate": null
+        },
+        {
+          "level": "Bronze",
+          "threshold": 4,
+          "missing_estimate": null
+        },
+        {
+          "level": "Prata",
+          "threshold": 16,
+          "missing_estimate": null
+        },
+        {
+          "level": "Ouro",
+          "threshold": 32,
+          "missing_estimate": null
+        }
+      ]
+    }
+  },
+  "open_pr_urls": [
+    "https://github.com/primer/react/pull/9211"
+  ],
+  "merged_pr_urls": [
+    "https://github.com/torresguilherme/eixo/pull/10",
+    "https://github.com/torresguilherme/eixo/pull/11",
+    "https://github.com/torresguilherme/eixo/pull/12",
+    "https://github.com/torresguilherme/eixo/pull/13",
+    "https://github.com/torresguilherme/eixo/pull/14",
+    "https://github.com/torresguilherme/eixo/pull/15",
+    "https://github.com/torresguilherme/eixo/pull/16",
+    "https://github.com/torresguilherme/eixo/pull/17",
+    "https://github.com/torresguilherme/eixo/pull/18",
+    "https://github.com/torresguilherme/eixo/pull/2",
+    "https://github.com/torresguilherme/eixo/pull/3",
+    "https://github.com/torresguilherme/eixo/pull/4",
+    "https://github.com/torresguilherme/eixo/pull/5",
+    "https://github.com/torresguilherme/eixo/pull/6",
+    "https://github.com/torresguilherme/eixo/pull/7",
+    "https://github.com/torresguilherme/eixo/pull/8",
+    "https://github.com/torresguilherme/eixo/pull/9",
+    "https://github.com/torresguilherme/github-achievements-lab/pull/2",
+    "https://github.com/torresguilherme/github-achievements-lab/pull/3",
+    "https://github.com/torresguilherme/github-achievements-lab/pull/4"
+  ],
+  "accepted_answer_urls": [],
+  "stars": {
+    "torresguilherme/Agente-Personal-Nutri": 0,
+    "torresguilherme/candi-dash-board": 0,
+    "torresguilherme/Captador-de-Leads-N8N": 0,
+    "torresguilherme/eixo": 0,
+    "torresguilherme/Gerador-de-Dados-Brasil": 0,
+    "torresguilherme/github-achievements-lab": 0,
+    "torresguilherme/IP-Detective": 0,
+    "torresguilherme/magic-qr-flows": 0,
+    "torresguilherme/PortifolioHTML": 0,
+    "torresguilherme/react": 0,
+    "torresguilherme/Redator-de-Emails": 0,
+    "torresguilherme/torresguilherme": 0,
+    "torresguilherme/TrabalhoA1": 0
+  },
+  "watched_discussions": {
+    "https://github.com/drizzle-team/drizzle-orm/discussions/1024": {
+      "status": "awaiting",
+      "answer": null
+    }
+  }
+}
