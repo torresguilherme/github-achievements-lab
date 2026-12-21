@@ -46,3 +46,25 @@ relatórios são uma fotografia do dia da coleta. Para rodar os testes:
 ```sh
 python -m unittest -v
 ```
+## Histórico e acompanhamento
+
+O rastreador cria coletas datadas em `reports/history/` e relatórios de evolução
+em `reports/evolution.md` e `reports/evolution.json`. A primeira execução importa
+o relatório local anterior, caso ele pertença à mesma conta. O comparativo
+inclui novos selos visíveis, mudanças de nível, PRs atualmente em aberto,
+PRs mesclados, respostas aceitas e variação de estrelas por repositório.
+Uma página de perfil indisponível não é tratada como ausência de selos.
+
+Para acompanhar o aceite em tópicos conhecidos, adicione URLs públicas a
+`tracked-discussions.json` e execute:
+
+```sh
+python tracker.py --watch tracked-discussions.json
+```
+
+O workflow pode ser disparado manualmente e tem uma execução semanal no
+laboratório público, em runner padrão. Ele consulta só dados públicos, usa a
+credencial temporária do próprio workflow e guarda as coletas em `history/`,
+sem upload de artefatos. Use `--login` para escolher uma conta pública em
+execuções sem uma sessão de usuário. Os comandos para execução local continuam
+disponíveis quando a automação está pausada.

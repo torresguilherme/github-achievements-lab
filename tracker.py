@@ -13,6 +13,8 @@ import time
 from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import Request, urlopen
 
+from history import evolution, markdown_history, record, write_json, write_text
+
 
 TIERS = {
     "pull-shark": ("Pull Shark", (2, 16, 128, 1024)),
@@ -167,7 +169,7 @@ def owned_repos(api, login):
     raise CollectionError("A listagem de repositórios excedeu o limite local.")
 
 
-def merged_prs(api, query, max_pages=10):
+def list_prs(api, query, max_pages=10):
     urls = {}
     incomplete = False
     for page in range(1, max_pages + 1):
@@ -243,6 +245,46 @@ def accepted_answers(api, login):
             "search_counts": searches, "truncated": any(n >= SEARCH_LIMIT for n in searches.values())}
 
 
+def watched_discussions(api, login, urls):
+    query = """
+    ($owner: String!, $name: String!, $number: Int!) {
+      rateLimit { remaining resetAt }
+      repository(owner: $owner, name: $name) {
+        isPrivate
+        discussion(number: $number) {
+          closed locked
+          answer { url author { login } }
+        }
+      }
+    }
+    """
+    results = {}
+    for url in urls:
+        parts = urlsplit(url)
+        match = re.fullmatch(r"/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)/discussions/([1-9][0-9]*)", parts.path)
+        if parts.netloc != "github.com" or parts.scheme != "https" or not match or parts.query:
+            raise CollectionError("Use URLs p?blicas GitHub no formato owner/repo/discussions/123.")
+        owner, name, number = match.groups()
+        base = f"https://github.com/{owner}/{name}/discussions/{number}"
+        if base in results:
+            continue
+        data = api.graphql(query, owner=owner, name=name, number=int(number))["repository"]
+        discussion = data["discussion"] if data and not data["isPrivate"] else None
+        if discussion is None:
+            results[base] = {"status":"unavailable", "answer":None}
+            continue
+        answer = discussion["answer"]
+        status = "closed" if discussion["closed"] or discussion["locked"] else "awaiting"
+        if answer:
+            author = (answer["author"] or {}).get("login", "")
+            if f"{owner}/{name}".lower() == "github/community":
+                status = "excluded"
+            else:
+                status = "accepted" if author.lower() == login.lower() else "answered_elsewhere"
+        results[base] = {"status": status, "answer": answer["url"] if answer else None}
+    return results
+
+
 def coauthored_prs(api, login, candidates, limit):
     query = """
     ($id: ID!, $cursor: String) {
@@ -314,20 +356,27 @@ def progress(slug, count, visible):
     }
 
 
-def collect(api, pair_repos, pair_limit):
-    login = api.rest("user")["login"]
+def collect(api, pair_repos, pair_limit, login=None, watch=()):
+    login = login or api.rest("user")["login"]
     if not re.fullmatch(r"[A-Za-z0-9-]+", login):
         raise CollectionError("Login fora do formato esperado.")
     repos = owned_repos(api, login)
-    pulls = merged_prs(api, f"author:{login} is:pr is:merged is:public")
+    pulls = list_prs(api, f"author:{login} is:pr is:merged is:public")
+    opened = list_prs(api, f"author:{login} is:pr is:open is:public")
     activity = public_activity(api, login)
     answers = accepted_answers(api, login)
+    watched = watched_discussions(api, login, watch)
+    for result in watched.values():
+        if result["status"] == "accepted" and result["answer"]:
+            answers["answers"].append(result["answer"])
+    answers["answers"] = sorted(set(answers["answers"]))
+    answers["count"] = len(answers["answers"])
     pair_candidates = dict(pulls["pulls"])
     pair_search_cut = pulls["truncated"] or pulls["incomplete"]
     for repo in pair_repos:
         if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
             raise CollectionError("Use --pair-repo no formato owner/repo.")
-        extra = merged_prs(api, f"repo:{repo} is:pr is:merged is:public")
+        extra = list_prs(api, f"repo:{repo} is:pr is:merged is:public")
         pair_candidates.update(extra["pulls"])
         pair_search_cut |= extra["truncated"] or extra["incomplete"]
     pairs = coauthored_prs(api, login, pair_candidates, pair_limit)
@@ -345,6 +394,7 @@ def collect(api, pair_repos, pair_limit):
         "login": login, "generated_at": datetime.now(timezone.utc).isoformat(),
         "profile": badges, "activity": activity, "merged_prs": pulls, "coauthored_prs": pairs,
         "discussions": answers, "repositories": repos,
+        "open_prs": opened, "watched_discussions": watched,
         "progress": {slug: progress(slug, count, badges["badges"]) for slug, count in counts.items()},
     }
 
@@ -380,13 +430,15 @@ def markdown(report):
         lines.append(f"- {name.replace('_', ' ')} — {stat['count']}" + (" (parcial)" if stat["incomplete"] else ""))
     pairs = report["coauthored_prs"]
     pulls = report["merged_prs"]
+    opened = report["open_prs"]
     answers = report["discussions"]
     lines += [
+        f"- PRs em aberto ? {len(opened['pulls'])} URLs listadas de {opened['count']} resultados do ?ndice.",
         f"- PRs mesclados — {len(pulls['pulls'])} URLs listadas de {pulls['count']} resultados do índice.",
         f"- Coautoria — {pairs['inspected']} de {pairs['candidates']} PRs candidatos inspecionados.",
         f"- Discussions — {answers['count']} respostas confirmadas na API e elegibilidade estimada.",
     ]
-    if any(item["truncated"] for item in (pulls, pairs, answers)) or pulls["incomplete"]:
+    if any(item["truncated"] for item in (opened, pulls, pairs, answers)) or opened["incomplete"] or pulls["incomplete"]:
         lines.append("- Pelo menos uma coleta foi parcial. Consulte os indicadores no JSON.")
     lines += [
         "- As contagens vêm de índices públicos e podem divergir do histórico interno do GitHub.",
@@ -398,6 +450,7 @@ def markdown(report):
         lines.append(f"- [{repo['name']}]({repo['url']}) — {repo['stars']} estrelas" + (" (fork)" if repo["fork"] else ""))
     lines += ["", "## Evidências de atividade pública", ""]
     for title, urls in (
+        ("PRs em aberto", opened["pulls"].values()),
         ("PRs mesclados", pulls["pulls"].values()),
         ("PRs com coautoria observada", pairs["pulls"]),
         ("Respostas aceitas", answers["answers"]),
@@ -407,6 +460,14 @@ def markdown(report):
         if not urls:
             lines.append("Nenhum resultado nos dados coletados.")
         lines.append("")
+    if report["watched_discussions"]:
+        lines += ["### Discussions acompanhadas", ""]
+        labels = {"awaiting": "aguardando aceite", "closed": "fechada ou bloqueada",
+                  "accepted": "resposta aceita", "answered_elsewhere": "resposta de outra conta aceita",
+                  "unavailable": "indispon?vel", "excluded": "fora da estimativa"}
+        for url, result in report["watched_discussions"].items():
+            lines.append(f"- [{labels[result['status']]}]({result['answer'] or url})")
+        lines.append("")
     return "\n".join(lines)
 
 
@@ -415,16 +476,24 @@ def main():
     parser.add_argument("--out", type=Path, default=Path("reports"), help="Diretório local de saída")
     parser.add_argument("--pair-repo", action="append", default=[], help="Repositório público adicional para coautoria")
     parser.add_argument("--pair-limit", type=int, default=150, help="Máximo de PRs inspecionados na busca por coautoria")
+    parser.add_argument("--login", help="Conta p?blica consultada (padr?o: usu?rio autenticado)")
+    parser.add_argument("--history", type=Path, help="Diret?rio das coletas (padr?o: <out>/history)")
+    parser.add_argument("--watch", type=Path, help="JSON com URLs p?blicas de Discussions a acompanhar")
     args = parser.parse_args()
     if not 0 <= args.pair_limit <= 1000:
         parser.error("--pair-limit deve estar entre 0 e 1000")
     try:
-        report = collect(GitHub(), args.pair_repo, args.pair_limit)
-        args.out.mkdir(parents=True, exist_ok=True)
-        (args.out / "achievements.json").write_text(
-            json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-        )
-        (args.out / "achievements.md").write_text(markdown(report), encoding="utf-8")
+        watch = json.loads(args.watch.read_text(encoding="utf-8")) if args.watch else []
+        if not isinstance(watch, list) or not all(isinstance(url, str) for url in watch):
+            raise CollectionError("--watch exige uma lista JSON de URLs p?blicas.")
+        json_path = args.out / "achievements.json"
+        baseline = json.loads(json_path.read_text(encoding="utf-8")) if json_path.is_file() else None
+        report = collect(GitHub(), args.pair_repo, args.pair_limit, login=args.login, watch=watch)
+        changes = evolution(record(args.history or args.out / "history", report, baseline))
+        write_json(json_path, report)
+        write_text(args.out / "achievements.md", markdown(report))
+        write_json(args.out / "evolution.json", changes)
+        write_text(args.out / "evolution.md", markdown_history(changes))
     except CollectionError as exc:
         print(f"Coleta interrompida. {exc}", file=sys.stderr)
         return 1
